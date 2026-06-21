@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ping Cao — Reels Studio</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #0a0a0f; color: #e2e8f0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; min-height: 100vh; }
+
+.header { text-align: center; padding: 28px 20px 16px; border-bottom: 1px solid #1a1a2e; }
+.header h1 { font-size: 22px; font-weight: 700; color: #fff; letter-spacing: -0.5px; }
+.header h1 span { color: #FF2D2D; }
+.header p { font-size: 12px; color: #555; margin-top: 4px; }
+
+.tabs { display: flex; gap: 0; border-bottom: 1px solid #1a1a2e; }
+.tab { flex: 1; padding: 13px; text-align: center; font-size: 13px; font-weight: 600; color: #555; cursor: pointer; border-bottom: 2px solid transparent; transition: all .2s; }
+.tab.active { color: #FF2D2D; border-bottom-color: #FF2D2D; }
+
+.pane { display: none; padding: 16px; max-width: 680px; margin: 0 auto; }
+.pane.active { display: block; }
+
+.card { background: #111118; border: 1px solid #1e1e2e; border-radius: 12px; padding: 14px; margin-bottom: 14px; }
+label { font-size: 11px; font-weight: 700; color: #555; letter-spacing: 1px; text-transform: uppercase; display: block; margin-bottom: 8px; }
+
+input[type=text], textarea, select {
+  width: 100%; background: #0a0a12; border: 1px solid #1e1e2e; border-radius: 8px;
+  color: #e2e8f0; padding: 10px 12px; font-size: 14px; outline: none;
+  transition: border .2s; font-family: inherit;
+}
+input:focus, textarea:focus, select:focus { border-color: #FF2D2D44; }
+textarea { resize: vertical; line-height: 1.6; }
+
+.btn { border: none; border-radius: 8px; padding: 11px 18px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all .15s; }
+.btn-red    { background: #FF2D2D; color: #fff; }
+.btn-red:hover { background: #e02020; }
+.btn-gray   { background: #1e1e2e; color: #aaa; }
+.btn-gray:hover { background: #2a2a3e; }
+.btn-green  { background: #16a34a; color: #fff; }
+.btn-green:hover { background: #15803d; }
+.btn-copy   { background: #1e1e2e; color: #a78bfa; border: none; border-radius: 6px; padding: 5px 12px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all .15s; }
+.btn-copy:hover { background: #2a1e4e; }
+.btn-copy.ok { background: #16a34a44; color: #4ade80; }
+
+/* NEWS LIST */
+.news-item { padding: 11px 14px; border-radius: 8px; border: 1px solid #1e1e2e; cursor: pointer; transition: all .15s; margin-bottom: 8px; background: #0d0d18; }
+.news-item:hover { border-color: #FF2D2D44; background: #150a0a; }
+.news-item.sel { border-color: #FF2D2D; background: #1a0808; }
+.news-item .ni-title { font-size: 14px; font-weight: 600; line-height: 1.4; margin-bottom: 4px; }
+.news-item .ni-meta { font-size: 11px; color: #555; display: flex; gap: 8px; }
+.lang-badge { font-size: 10px; padding: 1px 6px; border-radius: 4px; font-weight: 700; }
+.lang-vi { background: #16a34a22; color: #4ade80; }
+.lang-en { background: #1e40af22; color: #60a5fa; }
+
+/* SCENE CARDS */
+.scene-card { background: #0d0d18; border: 1px solid #1e1e2e; border-radius: 12px; margin-bottom: 14px; overflow: hidden; }
+.scene-header { display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: #111118; border-bottom: 1px solid #1e1e2e; }
+.scene-num { width: 28px; height: 28px; border-radius: 50%; background: #FF2D2D; color: #fff; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.scene-time { font-size: 12px; color: #FF2D2D; font-weight: 700; background: #FF2D2D11; padding: 2px 8px; border-radius: 4px; }
+.scene-body { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+.scene-row { display: flex; flex-direction: column; gap: 4px; }
+.scene-row-head { display: flex; justify-content: space-between; align-items: center; }
+.scene-label { font-size: 10px; font-weight: 700; color: #555; letter-spacing: 1px; text-transform: uppercase; }
+.scene-value { font-size: 14px; color: #e2e8f0; line-height: 1.6; background: #0a0a12; border-radius: 6px; padding: 9px 12px; }
+.scene-value.tts { color: #fbbf24; font-weight: 600; font-size: 15px; }
+.scene-value.overlay { color: #a78bfa; font-weight: 700; }
+.scene-value.keyword { color: #34d399; font-family: monospace; }
+.scene-value.guide { color: #94a3b8; font-size: 13px; }
+
+.capcut-steps { list-style: none; }
+.capcut-steps li { padding: 5px 0; padding-left: 18px; position: relative; font-size: 13px; color: #94a3b8; line-height: 1.5; }
+.capcut-steps li::before { content: '▸'; position: absolute; left: 0; color: #FF2D2D; font-size: 10px; top: 7px; }
+
+/* MUSIC + TIP */
+.meta-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.meta-box { flex: 1; min-width: 200px; background: #0a0a12; border: 1px solid #1e1e2e; border-radius: 8px; padding: 10px 12px; }
+.meta-box .meta-label { font-size: 10px; font-weight: 700; color: #555; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 5px; }
+.meta-box .meta-val { font-size: 13px; color: #e2e8f0; line-height: 1.5; }
+.warning-box { background: #ff2d2d11; border: 1px solid #ff2d2d33; border-radius: 8px; padding: 10px 12px; font-size: 13px; color: #fca5a5; line-height: 1.5; }
+
+.status { font-size: 13px; color: #555; padding: 8px 0; min-height: 32px; text-align: center; }
+.status.ok { color: #4ade80; }
+.status.err { color: #f87171; }
+
+.spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid #ffffff33; border-top-color: #fff; border-radius: 50%; animation: spin .7s linear infinite; vertical-align: middle; margin-right: 6px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.topic-toggle { display: flex; gap: 8px; margin-bottom: 10px; }
+.toggle-btn { flex: 1; padding: 8px; border-radius: 8px; border: 1px solid #1e1e2e; background: #0d0d18; color: #555; font-size: 13px; font-weight: 600; cursor: pointer; text-align: center; transition: all .15s; }
+.toggle-btn.active { border-color: #FF2D2D; color: #FF2D2D; background: #FF2D2D11; }
+
+.copy-all-bar { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+
+#loading-overlay { display: none; position: fixed; inset: 0; background: #0a0a0fcc; z-index: 100; align-items: center; justify-content: center; flex-direction: column; gap: 16px; }
+#loading-overlay.show { display: flex; }
+.loading-text { color: #e2e8f0; font-size: 15px; font-weight: 600; }
+.loading-sub { color: #555; font-size: 12px; }
+.big-spinner { width: 40px; height: 40px; border: 3px solid #1e1e2e; border-top-color: #FF2D2D; border-radius: 50%; animation: spin .8s linear infinite; }
+</style>
+</head>
+<body>
+
+<div id="loading-overlay">
+  <div class="big-spinner"></div>
+  <div class="loading-text">AI đang viết kịch bản...</div>
+  <div class="loading-sub">Thường mất 10–20 giây</div>
+</div>
+
+<div class="header">
+  <h1>🎬 <span>Ping Cao</span> — Reels Studio</h1>
+  <p>Tin game → Kịch bản Reels 30s → Hướng dẫn edit CapCut</p>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('news')">📰 Chọn tin</div>
+  <div class="tab" onclick="switchTab('topic')">✏️ Nhập chủ đề</div>
+  <div class="tab" onclick="switchTab('script')">🎬 Kịch bản</div>
+</div>
+
+<!-- TAB: NEWS -->
+<div class="pane active" id="pane-news">
+  <div class="card">
+    <label>Nguồn tin</label>
+    <select id="src-sel" onchange="loadNews()">
+      <option value="all">Tất cả nguồn</option>
+    </select>
+  </div>
+  <div id="status-news" class="status"></div>
+  <div id="news-list"></div>
+  <button class="btn btn-red" style="width:100%;padding:14px;margin-top:4px" onclick="goGenerate()">⚡ Tạo kịch bản từ bài đã chọn →</button>
+</div>
+
+<!-- TAB: TOPIC -->
+<div class="pane" id="pane-topic">
+  <div class="card">
+    <label>Nhập chủ đề hoặc dán tin tức</label>
+    <textarea id="topic-input" rows="6" placeholder="VD: GTA 6 bị delay sang 2026, cộng đồng phẫn nộ...&#10;&#10;Hoặc paste toàn bộ nội dung bài báo vào đây."></textarea>
+  </div>
+  <div class="card">
+    <label>Dạng Hook muốn dùng</label>
+    <select id="hook-type">
+      <option value="auto">AI tự chọn (khuyến nghị)</option>
+      <option value="shock_fact">Shock fact — sự thật gây sốc</option>
+      <option value="controversy">Controversy — chia đôi cộng đồng</option>
+      <option value="fomo">FOMO — đang bỏ lỡ điều này</option>
+      <option value="curiosity">Curiosity — câu hỏi gây tò mò</option>
+    </select>
+  </div>
+  <button class="btn btn-red" style="width:100%;padding:14px" onclick="generateFromTopic()">⚡ Tạo kịch bản</button>
+</div>
+
+<!-- TAB: SCRIPT -->
+<div class="pane" id="pane-script">
+  <div id="script-empty" style="text-align:center;padding:40px 20px;color:#333">
+    <div style="font-size:40px;margin-bottom:12px">🎬</div>
+    <div>Chọn tin hoặc nhập chủ đề để tạo kịch bản</div>
+  </div>
+  <div id="script-content" style="display:none">
+    <div class="copy-all-bar">
+      <button class="btn btn-gray" style="flex:1;font-size:13px" onclick="copyAllTTS()">📋 Copy toàn bộ TTS</button>
+      <button class="btn btn-gray" style="flex:1;font-size:13px" onclick="copyAllKeywords()">🔍 Copy từ khoá clip</button>
+    </div>
+    <div id="hook-badge" style="margin-bottom:14px"></div>
+    <div id="scenes-out"></div>
+    <div id="meta-out"></div>
+    <button class="btn btn-red" style="width:100%;padding:14px;margin-top:4px" onclick="switchTab('news')">← Tạo kịch bản mới</button>
+  </div>
+</div>
+
+<script>
+const API = '';
+let selArt = null;
+let scriptData = null;
+
+// ── TABS ──────────────────────────────────────
+function switchTab(t) {
+  document.querySelectorAll('.tab').forEach((el,i) => {
+    const ids = ['news','topic','script'];
+    el.classList.toggle('active', ids[i] === t);
+  });
+  document.querySelectorAll('.pane').forEach(el => el.classList.remove('active'));
+  document.getElementById('pane-' + t).classList.add('active');
+}
+
+// ── STATUS ────────────────────────────────────
+function setSt(msg, ok=true, elId='status-news') {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  el.textContent = msg;
+  el.className = 'status ' + (ok ? 'ok' : 'err');
+}
+
+// ── LOAD NEWS ─────────────────────────────────
+async function loadNews() {
+  setSt('Đang lấy tin...');
+  document.getElementById('news-list').innerHTML = '';
+  try {
+    const r = await fetch(`${API}/news`);
+    const d = await r.json();
+    renderNews(d.items || []);
+    setSt(`Có ${d.items.length} bài — chọn 1 bài để tạo kịch bản`, true);
+    populateSources(d.items);
+  } catch(e) {
+    setSt('Lỗi lấy tin: ' + e.message, false);
+  }
+}
+
+function populateSources(items) {
+  const sel = document.getElementById('src-sel');
+  const existing = [...sel.options].map(o => o.value);
+  const sources = [...new Set(items.map(i => i.source))];
+  sources.forEach(s => {
+    if (!existing.includes(s)) {
+      const o = document.createElement('option');
+      o.value = s; o.textContent = s;
+      sel.appendChild(o);
+    }
+  });
+}
+
+function renderNews(items) {
+  const src = document.getElementById('src-sel').value;
+  const filtered = src === 'all' ? items : items.filter(i => i.source === src);
+  document.getElementById('news-list').innerHTML = filtered.map((item, i) => `
+    <div class="news-item" id="ni${i}" onclick="pickNews(${i})">
+      <div class="ni-title">${item.title}</div>
+      <div class="ni-meta">
+        <span class="lang-badge lang-${item.lang}">${item.lang === 'vi' ? 'VI' : 'EN'}</span>
+        <span>${item.source}</span>
+        <span>${item.pubDate ? item.pubDate.slice(0,16) : ''}</span>
+      </div>
+    </div>
+  `).join('');
+  window._newsItems = filtered;
+}
+
+function pickNews(i) {
+  selArt = window._newsItems[i];
+  document.querySelectorAll('.news-item').forEach((el,j) => el.classList.toggle('sel', j===i));
+  setSt(`Đã chọn: "${selArt.title.slice(0,60)}..."`, true);
+}
+
+function goGenerate() {
+  if (!selArt) { setSt('Hãy chọn 1 bài trước!', false); return; }
+  const content = `Tiêu đề: ${selArt.title}\nNguồn: ${selArt.source}\nNội dung: ${selArt.description}`;
+  generate(content, selArt.lang || 'en');
+}
+
+async function generateFromTopic() {
+  const topic = document.getElementById('topic-input').value.trim();
+  if (!topic) { alert('Nhập chủ đề trước!'); return; }
+  const hookPref = document.getElementById('hook-type').value;
+  selArt = null;
+  generate(topic, 'vi', hookPref);
+}
+
+// ── AI CALL ───────────────────────────────────
+async function ai(prompt) {
+  const r = await fetch('/proxy/anthropic', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      model: 'claude-haiku-4-5-20251001',
+      max_tokens: 2000,
+      messages: [{ role: 'user', content: prompt }]
+    })
+  });
+  const d = await r.json();
+  if (!d.content) throw new Error(JSON.stringify(d));
+  return d.content[0].text;
+}
+
+// ── GENERATE ──────────────────────────────────
+async function generate(content, lang, hookPref='auto') {
+  document.getElementById('loading-overlay').classList.add('show');
+  const hookInstruction = hookPref !== 'auto'
+    ? `\nYÊU CẦU THÊM: Bắt buộc dùng hook dạng "${hookPref}".`
+    : '';
+
+  const prompt = `Bạn là chuyên gia sản xuất Reels gaming viral cho fanpage "Ping Cao" (@PingCaoVN) — chuyên tin game nhanh, gọn, dành cho gamer Việt.
+
+THÔNG TIN BÀI:
+${content}
+Ngôn ngữ gốc: ${lang} ${lang === 'en' ? '(PHẢI chuyển hoàn toàn sang tiếng Việt tự nhiên, KHÔNG dịch từng chữ)' : ''}
+${hookInstruction}
+
+NHIỆM VỤ:
+Viết kịch bản Reels 30 giây gồm ĐÚNG 5 cảnh. Mỗi cảnh kéo dài như chỉ định. KHÔNG viết dài hơn — người xem drop-off rất nhanh.
+
+OUTPUT BẮT BUỘC theo format JSON sau, KHÔNG thêm bất kỳ chữ nào ngoài JSON:
+
+{
+  "hook_type": "tên dạng hook dùng (shock_fact | controversy | fomo | curiosity)",
+  "scenes": [
+    {
+      "id": 1,
+      "time": "0-4s",
+      "tts": "Lời đọc TTS — tối đa 15 chữ, cú đánh mạnh, dừng scroll ngay",
+      "text_overlay": "Chữ hiển thị trên màn hình — ngắn hơn TTS, to, bold",
+      "clip_keyword": "Từ khoá tìm clip YouTube tiếng Anh, cụ thể nhất có thể",
+      "capcut_guide": "Bước 1: ... | Bước 2: ... | Bước 3: ..."
+    },
+    {
+      "id": 2,
+      "time": "4-10s",
+      "tts": "Tối đa 25 chữ — mở rộng hook, bắt đầu vào thông tin",
+      "text_overlay": "1 điểm thông tin ngắn",
+      "clip_keyword": "...",
+      "capcut_guide": "Bước 1: ... | Bước 2: ..."
+    },
+    {
+      "id": 3,
+      "time": "10-18s",
+      "tts": "Tối đa 35 chữ — thông tin chính, chi tiết quan trọng nhất",
+      "text_overlay": "Con số hoặc sự kiện nổi bật nhất",
+      "clip_keyword": "...",
+      "capcut_guide": "Bước 1: ... | Bước 2: ..."
+    },
+    {
+      "id": 4,
+      "time": "18-25s",
+      "tts": "Tối đa 25 chữ — twist, góc nhìn, hoặc hệ quả gây bất ngờ",
+      "text_overlay": "Câu twist ngắn gây suy nghĩ",
+      "clip_keyword": "...",
+      "capcut_guide": "Bước 1: ... | Bước 2: ..."
+    },
+    {
+      "id": 5,
+      "time": "25-30s",
+      "tts": "Tối đa 15 chữ — CTA gắn với cảm xúc vừa tạo ra, KHÔNG nói 'follow page'",
+      "text_overlay": "Ping Cao 🎮 | Tin game không bao giờ lag",
+      "clip_keyword": "gaming channel outro animation loop",
+      "capcut_guide": "Bước 1: ... | Bước 2: ..."
+    }
+  ],
+  "music_vibe": "Mô tả nhịp nhạc nền phù hợp và gợi ý tên track/genre cụ thể",
+  "youtube_search_tip": "Gợi ý cụ thể cách tìm clip tốt nhất cho video này, kênh nào nên tìm",
+  "warning": "Cảnh báo rủi ro copyright nếu có, hoặc 'Không có rủi ro đặc biệt'"
+}
+
+TIÊU CHUẨN CHẤT LƯỢNG:
+- TTS phải đọc tự nhiên khi dùng giọng máy — câu ngắn, có nhịp, KHÔNG đọc như báo
+- Mỗi cảnh phải có lý do tồn tại — không cảnh nào thừa hoặc lặp ý
+- clip_keyword phải tìm được thật trên YouTube, không mơ hồ chung chung
+- capcut_guide phải đủ cụ thể cho người chưa bao giờ edit video, dùng dấu | để tách bước
+- TUYỆT ĐỐI KHÔNG viết generic — phải có thông tin cụ thể từ bài gốc
+- Tránh từ cấm Facebook: giết, thảm sát, chém, đâm, căm thù, đảng, chính phủ, biểu tình`;
+
+  try {
+    const raw = await ai(prompt);
+    const jsonStr = raw.match(/\{[\s\S]*\}/)?.[0];
+    if (!jsonStr) throw new Error('AI không trả về JSON hợp lệ');
+    scriptData = JSON.parse(jsonStr);
+    renderScript(scriptData);
+    switchTab('script');
+  } catch(e) {
+    alert('Lỗi tạo kịch bản: ' + e.message);
+  } finally {
+    document.getElementById('loading-overlay').classList.remove('show');
+  }
+}
+
+// ── RENDER SCRIPT ─────────────────────────────
+const hookLabels = {
+  shock_fact:  { label: '⚡ Shock Fact',  color: '#f59e0b' },
+  controversy: { label: '🔥 Controversy', color: '#ef4444' },
+  fomo:        { label: '😱 FOMO',        color: '#8b5cf6' },
+  curiosity:   { label: '🤔 Curiosity',   color: '#06b6d4' },
+};
+
+function renderScript(data) {
+  const hook = hookLabels[data.hook_type] || { label: data.hook_type, color: '#aaa' };
+  document.getElementById('hook-badge').innerHTML = `
+    <div style="display:inline-flex;align-items:center;gap:8px;background:${hook.color}22;border:1px solid ${hook.color}44;border-radius:8px;padding:7px 14px">
+      <span style="font-size:15px;font-weight:700;color:${hook.color}">${hook.label}</span>
+      <span style="font-size:12px;color:#555">Hook được dùng</span>
+    </div>`;
+
+  document.getElementById('scenes-out').innerHTML = data.scenes.map(s => {
+    const steps = (s.capcut_guide || '').split('|').map(st => st.trim()).filter(Boolean);
+    return `
+    <div class="scene-card">
+      <div class="scene-header">
+        <div class="scene-num">${s.id}</div>
+        <div style="flex:1;font-weight:700;font-size:14px">Cảnh ${s.id}</div>
+        <div class="scene-time">⏱ ${s.time}</div>
+      </div>
+      <div class="scene-body">
+        <div class="scene-row">
+          <div class="scene-row-head">
+            <span class="scene-label">🔊 TTS — Lời đọc</span>
+            <button class="btn-copy" onclick="cpText('${escJ(s.tts)}',this)">Copy</button>
+          </div>
+          <div class="scene-value tts">"${s.tts}"</div>
+        </div>
+        <div class="scene-row">
+          <div class="scene-row-head">
+            <span class="scene-label">📝 Text Overlay</span>
+            <button class="btn-copy" onclick="cpText('${escJ(s.text_overlay)}',this)">Copy</button>
+          </div>
+          <div class="scene-value overlay">${s.text_overlay}</div>
+        </div>
+        <div class="scene-row">
+          <div class="scene-row-head">
+            <span class="scene-label">🎬 Từ khoá clip YouTube</span>
+            <button class="btn-copy" onclick="cpText('${escJ(s.clip_keyword)}',this)">Copy</button>
+          </div>
+          <div class="scene-value keyword">${s.clip_keyword}</div>
+        </div>
+        <div class="scene-row">
+          <span class="scene-label">✂️ Hướng dẫn CapCut</span>
+          <ul class="capcut-steps">
+            ${steps.map(st => `<li>${st}</li>`).join('')}
+          </ul>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('meta-out').innerHTML = `
+    <div class="card">
+      <label>Thông tin thêm</label>
+      <div class="meta-row" style="margin-bottom:10px">
+        <div class="meta-box">
+          <div class="meta-label">🎵 Nhạc nền</div>
+          <div class="meta-val">${data.music_vibe}</div>
+        </div>
+        <div class="meta-box">
+          <div class="meta-label">🔍 Mẹo tìm clip YouTube</div>
+          <div class="meta-val">${data.youtube_search_tip}</div>
+        </div>
+      </div>
+      ${data.warning && data.warning !== 'Không có rủi ro đặc biệt' ? `
+      <div class="warning-box">⚠️ ${data.warning}</div>` : `
+      <div style="font-size:12px;color:#4ade80">✅ ${data.warning || 'Không có rủi ro copyright đặc biệt'}</div>`}
+    </div>`;
+
+  document.getElementById('script-empty').style.display = 'none';
+  document.getElementById('script-content').style.display = 'block';
+}
+
+// ── COPY HELPERS ──────────────────────────────
+function escJ(str) {
+  return (str || '').replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'\\"').replace(/\n/g,'\\n');
+}
+
+function cpText(text, btn) {
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = '✓ Copied!';
+    btn.classList.add('ok');
+    setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('ok'); }, 2000);
+  });
+}
+
+function copyAllTTS() {
+  if (!scriptData) return;
+  const all = scriptData.scenes.map(s => `[Cảnh ${s.id} — ${s.time}]\n${s.tts}`).join('\n\n');
+  navigator.clipboard.writeText(all).then(() => alert('Đã copy toàn bộ TTS!\nPaste vào CapCut từng cảnh.'));
+}
+
+function copyAllKeywords() {
+  if (!scriptData) return;
+  const all = scriptData.scenes.map(s => `Cảnh ${s.id}: ${s.clip_keyword}`).join('\n');
+  navigator.clipboard.writeText(all).then(() => alert('Đã copy từ khoá!\nPaste vào YouTube để tìm clip.'));
+}
+
+// ── INIT ──────────────────────────────────────
+async function init() {
+  try {
+    const r = await fetch('/ping');
+    const d = await r.json();
+    if (d.status === 'ok') loadNews();
+  } catch(e) {
+    setSt('⚠️ Không kết nối được server', false);
+  }
+}
+
+init();
+</script>
+</body>
+</html>
